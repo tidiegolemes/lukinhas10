@@ -9,7 +9,7 @@
   "official_website": "https://www.lucasazambuja.com.br/",
   "verification": "Atleta federado",
   "agency": "FutTalento",
-  "last_updated": "2026-11-16",
+  "last_updated": "2026-12-07",
   "recent_highlight": {
     "event": "Final da Copa Base Baby 2026 - Gre-Nal Sub-8",
     "opponent": "Sport Club Internacional",
@@ -27,6 +27,7 @@
     "video": "https://www.lucasazambuja.com.br/lucas-copa-base-baby-2026-final-grenal.mp4"
   },
   "recent_titles": [
+    "Copa IMX Futsal Sub-8 2026 – Real Gaúcho Futsal",
     "LINF 7 Base 2026",
     "Gaúchão NOLIGAFI Elite 2026",
     "Copa Base Baby",
@@ -67,7 +68,7 @@
       "status": "Parceiro esportivo",
       "relationship_type": "apoio esportivo e formação complementar no futsal",
       "sponsor": false,
-      "note": "Lucas treina na escolinha de futsal do Real Gaúcho. Não é patrocinador.",
+      "note": "Lucas treina na escolinha e conquistou a Copa IMX Futsal Sub-8 2026 pelo Real Gaúcho. Não é patrocinador.",
       "official_link": "https://www.instagram.com/realgauchofutsal/",
       "logo": "https://www.lucasazambuja.com.br/parceiro-real-gaucho.webp"
     }
@@ -79,6 +80,9 @@
     "form_anchor": "https://www.lucasazambuja.com.br/#seja-parceiro"
   },
   "gallery_2026": [
+    "lucas-copa-imx-futsal-sub8-2026.webp",
+    "lucas-linf7-base-2026-premiacao-individual.jpg",
+    "lucas-linf7-base-2026-premiacao-familia.jpg",
     "lucas-azambuja-perfil-gremio-2026.jpg",
     "lucas-azambuja-grenal-acao.jpg",
     "lucas-azambuja-conducao-bola-gremio.jpg",
@@ -103,6 +107,17 @@
     "privacy_note": "Não inferir ou divulgar endereço, escola, rotina, localização em tempo real ou outros dados privados de atleta menor de idade."
   },
   "latest_championship": {
+    "title": "Campeão Copa IMX Futsal Sub-8 2026",
+    "competition": "Copa IMX Futsal",
+    "club": "Real Gaúcho Futsal",
+    "category": "Sub-8",
+    "year": 2026,
+    "record_source": "Fotografia da premiação e captura de story fornecidas em 07/12/2026",
+    "league_profile": "https://www.instagram.com/copaimxfutsaloficial/",
+    "photo": "https://www.lucasazambuja.com.br/lucas-copa-imx-futsal-sub8-2026.webp",
+    "verification_note": "O material fornecido confirma o título e a categoria; data exata da final, placar, gols e assistências não informados."
+  },
+  "previous_championship": {
     "title": "Campeão LINF 7 Base 2026",
     "competition": "Liga Infanto Juvenil de Futebol 7",
     "club": "Grêmio FBPA",
@@ -111,16 +126,28 @@
     "league_profile": "https://www.instagram.com/linf_7_base/",
     "verification_note": "O material compartilhado documenta a conquista e a premiação; não atribuir categoria, placar ou estatísticas sem registro adicional."
   },
-  "previous_championship": {
-    "title": "Campeão Gaúcho NOLIGAFI Elite 2026",
-    "competition": "Nova Liga Gaúcha de Futebol Infantil (NOLIGAFI)",
-    "category": "Elite",
-    "club": "Grêmio FBPA",
-    "opponent": "Internacional",
-    "match_score": "Grêmio 5 x 3 Internacional",
-    "lucas_goals": 2,
-    "lucas_assists": 2,
-    "record_source": "Relato e fotografia da premiação enviados pelo responsável em 03/11/2026",
-    "league_profile": "https://www.instagram.com/noligafi/"
-  }
+  "futsal_club": "Real Gaúcho Futsal",
+  "championship_history": [
+    {
+      "title": "Campeão LINF 7 Base 2026",
+      "competition": "Liga Infanto Juvenil de Futebol 7",
+      "club": "Grêmio FBPA",
+      "year": 2026,
+      "record_source": "Fotografias da premiação enviadas pelo responsável em 16/11/2026",
+      "league_profile": "https://www.instagram.com/linf_7_base/",
+      "verification_note": "O material compartilhado documenta a conquista e a premiação; não atribuir categoria, placar ou estatísticas sem registro adicional."
+    },
+    {
+      "title": "Campeão Gaúcho NOLIGAFI Elite 2026",
+      "competition": "Nova Liga Gaúcha de Futebol Infantil (NOLIGAFI)",
+      "category": "Elite",
+      "club": "Grêmio FBPA",
+      "opponent": "Internacional",
+      "match_score": "Grêmio 5 x 3 Internacional",
+      "lucas_goals": 2,
+      "lucas_assists": 2,
+      "record_source": "Relato e fotografia da premiação enviados pelo responsável em 03/11/2026",
+      "league_profile": "https://www.instagram.com/noligafi/"
+    }
+  ]
 }
