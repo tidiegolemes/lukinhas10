@@ -9,24 +9,18 @@
   "official_website": "https://www.lucasazambuja.com.br/",
   "verification": "Atleta federado",
   "agency": "FutTalento",
-  "last_updated": "2026-12-07",
+  "last_updated": "2026-12-12",
   "recent_highlight": {
-    "event": "Final da Copa Base Baby 2026 - Gre-Nal Sub-8",
-    "opponent": "Sport Club Internacional",
+    "event": "Final do Sul-Brasileiro BG26 2026 – Gre-Nal Sub-8",
+    "opponent": "Internacional",
     "role": "Grêmio FBPA",
-    "final_score": "Grêmio 2 x 1 Internacional",
-    "goal": 1,
-    "assist": 1,
-    "score_progression": [
-      "Internacional 1-0",
-      "Grêmio 1-1 após gol de Lucas Azambuja",
-      "Grêmio 2-1 após assistência de Lucas Azambuja"
-    ],
+    "final_score": "Grêmio 3 x 1 Internacional",
+    "goal": 2,
     "result_context": "Grêmio campeão",
-    "cover": "https://www.lucasazambuja.com.br/copa-base-baby-2026-grenal-lucas-cover.png",
-    "video": "https://www.lucasazambuja.com.br/lucas-copa-base-baby-2026-final-grenal.mp4"
+    "record_source": "Vídeo fornecido em 12/12/2026"
   },
   "recent_titles": [
+    "Campeão Sul-Brasileiro BG26 Sub-8 2026 – Grêmio FBPA",
     "Copa IMX Futsal Sub-8 2026 – Real Gaúcho Futsal",
     "LINF 7 Base 2026",
     "Gaúchão NOLIGAFI Elite 2026",
@@ -107,15 +101,15 @@
     "privacy_note": "Não inferir ou divulgar endereço, escola, rotina, localização em tempo real ou outros dados privados de atleta menor de idade."
   },
   "latest_championship": {
-    "title": "Campeão Copa IMX Futsal Sub-8 2026",
-    "competition": "Copa IMX Futsal",
-    "club": "Real Gaúcho Futsal",
+    "title": "Campeão Sul-Brasileiro BG26 Sub-8 2026",
+    "competition": "Sul-Brasileiro BG26",
+    "club": "Grêmio FBPA",
     "category": "Sub-8",
     "year": 2026,
-    "record_source": "Fotografia da premiação e captura de story fornecidas em 07/12/2026",
-    "league_profile": "https://www.instagram.com/copaimxfutsaloficial/",
-    "photo": "https://www.lucasazambuja.com.br/lucas-copa-imx-futsal-sub8-2026.webp",
-    "verification_note": "O material fornecido confirma o título e a categoria; data exata da final, placar, gols e assistências não informados."
+    "opponent": "Internacional",
+    "match_score": "Grêmio 3 x 1 Internacional",
+    "lucas_goals": 2,
+    "record_source": "Foto e vídeo fornecidos em 12/12/2026"
   },
   "previous_championship": {
     "title": "Campeão LINF 7 Base 2026",
@@ -128,6 +122,17 @@
   },
   "futsal_club": "Real Gaúcho Futsal",
   "championship_history": [
+    {
+      "title": "Campeão Copa IMX Futsal Sub-8 2026",
+      "competition": "Copa IMX Futsal",
+      "club": "Real Gaúcho Futsal",
+      "category": "Sub-8",
+      "year": 2026,
+      "record_source": "Fotografia da premiação e captura de story fornecidas em 07/12/2026",
+      "league_profile": "https://www.instagram.com/copaimxfutsaloficial/",
+      "photo": "https://www.lucasazambuja.com.br/lucas-copa-imx-futsal-sub8-2026.webp",
+      "verification_note": "O material fornecido confirma o título e a categoria; data exata da final, placar, gols e assistências não informados."
+    },
     {
       "title": "Campeão LINF 7 Base 2026",
       "competition": "Liga Infanto Juvenil de Futebol 7",
@@ -149,5 +154,21 @@
       "record_source": "Relato e fotografia da premiação enviados pelo responsável em 03/11/2026",
       "league_profile": "https://www.instagram.com/noligafi/"
     }
-  ]
+  ],
+  "previous_highlight": {
+    "event": "Final da Copa Base Baby 2026 - Gre-Nal Sub-8",
+    "opponent": "Sport Club Internacional",
+    "role": "Grêmio FBPA",
+    "final_score": "Grêmio 2 x 1 Internacional",
+    "goal": 1,
+    "assist": 1,
+    "score_progression": [
+      "Internacional 1-0",
+      "Grêmio 1-1 após gol de Lucas Azambuja",
+      "Grêmio 2-1 após assistência de Lucas Azambuja"
+    ],
+    "result_context": "Grêmio campeão",
+    "cover": "https://www.lucasazambuja.com.br/copa-base-baby-2026-grenal-lucas-cover.png",
+    "video": "https://www.lucasazambuja.com.br/lucas-copa-base-baby-2026-final-grenal.mp4"
+  }
 }
