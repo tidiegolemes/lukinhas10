@@ -4,8 +4,9 @@
     "projectId": "lukinhas10-games",
     "authDomain": "lukinhas10-games.firebaseapp.com",
     "messagingSenderId": "355159999538",
-    "appId": "1:355159999538:web:0a1d59f1f1c6ae1fdae82b"
+    "appId": "1:355159999538:web:0a1d59f1f1c6ae1fdae82b",
+    "apiKey": "AIzaSyDscB5sY6ooHuX3TQ48XRfk7GvHiPy-jcU"
   },
-  "appCheckSiteKey": "",
+  "appCheckSiteKey": "6LdJpEcuAAAAAPhDYPHnvTuv8p3eGSKxxLSX1THY",
   "region": "southamerica-east1"
 }
