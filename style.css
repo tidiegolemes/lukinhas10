@@ -149,7 +149,7 @@ h1 {
 .reel-overlay h3 { font-size: 1.5rem; margin: 0; font-weight: 800; text-transform: uppercase; line-height: 1; text-shadow: 2px 2px 4px rgba(0,0,0,0.8); }
 .reel-overlay p { font-size: 0.9rem; margin: 8px 0 0 0; opacity: 0.9; color: #ddd; }
 
-/* --- FOOTER PADRÃO FUTTALENTO --- */
+/* --- RODAPÉ --- */
 footer {
     text-align: center;
     padding: 50px 20px;
@@ -196,7 +196,7 @@ footer {
     opacity: 0.7;
 }
 
-/* O Link da FutTalento */
+/* Crédito de desenvolvimento */
 .agency-link {
     /* Usa a cor principal do atleta (Verde, Azul, etc.) */
     color: var(--primary);
