@@ -6,3 +6,7 @@ Backend isolado para o jogo. Não publicar no Firebase de outros clientes: as re
 2. Em ranking-backend/functions: npm install && npm test. Em ranking-backend: firebase deploy --only functions,firestore:rules,firestore:indexes --project <projeto-exclusivo>. Configurar TTL no Firestore nos campos expires das coleções lkSessions e lkRank; revisar retenção e alertas de custo.
 3. Preencher game/online-config.json com configuração Web pública, chave de site App Check e região. Nunca colocar chave privada de conta de serviço no GitHub. Ativar enabled somente depois de testar begin/finish/list/erase em ambiente isolado.
 4. Validar consentimento, exclusão e privacidade com responsáveis e revisão jurídica antes de publicar ranking para crianças. Identificadores públicos são apelidos gerados, não nomes digitados. Pontuação oficial é a melhor rodada de cinco cobranças por período (UTC), distinta do XP acumulado local. A verificação por replay impede pontuação inventada, mas não elimina bots nem prova que um humano realizou o gesto. O link de duelo offline é recreativo e não verificado.
+
+## Projeto confirmado em 14/12/2026
+
+Projeto exclusivo: `lukinhas10-games`. Organização: EYAGENCIA. Console confirmado no plano Spark, sem app Web cadastrado. `.firebaserc` aponta somente para este projeto. Antes de qualquer deploy, confirmar autorização de faturamento Blaze e configurar app Web, Auth anônima, Firestore, App Check e testes de integração. A ativação pública continua desabilitada. Não alterar DNS ou hosting atual.

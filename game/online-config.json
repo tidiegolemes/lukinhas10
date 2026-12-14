@@ -1,6 +1,8 @@
 {
   "enabled": false,
-  "firebase": null,
+  "firebase": {
+    "projectId": "lukinhas10-games"
+  },
   "appCheckSiteKey": "",
   "region": "southamerica-east1"
 }
