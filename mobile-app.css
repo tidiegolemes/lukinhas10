@@ -1,0 +1,70 @@
+/* Lukinhas10 mobile experience — additive layout only. */
+.mobile-app-nav{display:none}
+@media (max-width:760px){
+  :root{--app-surface:#101722;--app-border:rgba(170,198,224,.15);--app-ink:#edf5ff;--app-dim:#a8b7ca;--app-nav-height:76px}
+  html{scroll-padding-top:106px;scroll-padding-bottom:calc(var(--app-nav-height) + env(safe-area-inset-bottom,0px) + 14px)}
+  body{padding-bottom:calc(var(--app-nav-height) + env(safe-area-inset-bottom,0px));background-color:#090a0c}
+  .container{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-width:0}
+  .site-nav{background:#0b111a;border-bottom:1px solid var(--app-border);box-shadow:0 4px 18px #0003;backdrop-filter:none}
+  .nav-inner{min-height:0;gap:5px;padding-top:9px;padding-bottom:4px;align-items:stretch}
+  .nav-brand{font-size:1.13rem;letter-spacing:-.055em;padding:2px 0;align-self:flex-start}
+  .nav-links{display:flex;width:100%;gap:8px;padding:2px 0 6px;overflow-x:auto;scroll-snap-type:x proximity}
+  .nav-links a,.nav-links a:nth-child(3){display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:44px;padding:0 12px;border:1px solid var(--app-border);border-radius:10px;background:#131d29;font-size:.72rem;line-height:1.15;letter-spacing:0;text-transform:none;color:var(--app-ink)}
+  .hero-2026{padding:24px 0 24px}
+  .hero-grid{gap:14px}
+  .hero-profile .profile-frame{width:112px;height:112px;margin-bottom:9px}
+  .hero-club-line{padding:6px 11px;font-size:.72rem;gap:7px}
+  .hero-copy h1{font-size:clamp(2.15rem,10vw,3.25rem);line-height:.98;letter-spacing:-.045em;margin:8px 0 12px;overflow-wrap:break-word}
+  .hero-copy .subtitle{font-size:.75rem;letter-spacing:.045em;line-height:1.5}
+  .hero-achievement{padding:17px;border-radius:18px;text-align:left;max-width:100%;background:linear-gradient(145deg,#172535,#111925);border:1px solid #d6b66d55}
+  .hero-achievement strong{line-height:1.25;overflow-wrap:break-word}
+  .hero-copy .bio-text{font-size:.92rem;line-height:1.62;text-align:left;margin-top:16px}
+  .hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:19px}
+  .hero-actions .primary-cta{grid-column:1/-1;font-size:.92rem;min-height:53px}
+  .hero-actions .secondary-cta{font-size:.8rem;min-height:48px;white-space:normal;line-height:1.25;padding:9px 7px}
+  .primary-cta,.secondary-cta,.partner-submit{border-radius:13px;min-height:48px;letter-spacing:0;text-transform:none}
+  .hero-actions .primary-cta,.hero-actions .secondary-cta{width:100%}
+  .linf7-award-gallery{padding:28px 0!important}
+  .linf7-award-header h2{font-size:clamp(1.5rem,6.5vw,2.15rem);line-height:1.13;overflow-wrap:break-word}
+  .linf7-award-header p{line-height:1.65}
+  .linf7-award-photo{border-radius:15px}
+  .linf7-award-photo figcaption{padding:12px 14px}
+  .linf7-award-source a{min-height:44px;align-items:center;justify-content:center;border-radius:12px}
+  #lsrdf-gallery{gap:12px!important}
+  #lsrdf-gallery .linf7-award-photo img{height:auto!important;aspect-ratio:auto!important;object-fit:contain!important}
+  .quick-links .social-flex{justify-content:center;gap:12px;padding-top:8px;padding-bottom:12px}
+  .social-icon{width:48px;min-width:48px;height:48px;border-radius:14px}
+  .stats-dynamic{padding-top:28px;padding-bottom:28px}
+  .profile-facts-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .fact-card{min-height:106px;padding:14px 12px;border-radius:15px;min-width:0}
+  .fact-card:last-child:nth-child(odd){grid-column:1/-1}
+  .fact-card .icon-glyph{margin-bottom:10px}
+  .fact-card strong{font-size:.96rem;overflow-wrap:anywhere}
+  .latest-highlight,.trophies-dynamic-section,.rocket-journey-section,.field-moments-section,.authority-section,.partners-section{padding-top:38px;padding-bottom:38px}
+  .match-feature-heading,.field-moments-heading{gap:12px;align-items:flex-start;flex-direction:column}
+  .section-title-wrapper{margin-top:12px;margin-bottom:16px;text-align:left}
+  .section-title-wrapper h2,.partners-header h2{font-size:clamp(1.6rem,7vw,2.3rem);line-height:1.12}
+  .section-title-wrapper p{font-size:.83rem;line-height:1.5;text-transform:none;letter-spacing:0}
+  .trophy-hero-image{min-width:0;width:100%;padding:7px 0 15px}
+  .hero-img-effect{max-width:230px;transform:none;border-radius:16px}
+  .trophy-carousel-wrapper{min-width:0}
+  .cards-scroller{mask-image:none;-webkit-mask-image:none;gap:12px;padding:8px 2px 20px;scroll-padding-inline:2px}
+  .messi-card{flex-basis:min(76vw,280px);border-radius:16px}
+  .card-footer a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere}
+  .competition-sources{padding:16px;border-radius:16px}
+  .source-links a{min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px}
+  .journey-content,.faq-card{padding:17px;border-radius:15px;overflow-wrap:anywhere}
+  .journey-item{margin-bottom:24px}
+  .field-moments-section .reels-container{margin-left:0;margin-right:0;gap:10px;padding-right:14px;scroll-padding-left:0}
+  .field-moments-section .reel-item{min-width:min(77vw,290px);height:min(116vw,440px);border-radius:16px}
+  .partner-form input,.partner-form select,.partner-form textarea{font-size:16px;min-height:48px}
+  .mobile-app-nav{position:fixed;z-index:1200;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;gap:2px;min-height:var(--app-nav-height);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));border-top:1px solid #2b3a49;background:#0d1621;box-shadow:0 -6px 20px #0005}
+  .mobile-app-nav a{min-width:0;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--app-dim);text-decoration:none;border-radius:12px;font-size:clamp(.57rem,2.25vw,.72rem);font-weight:700;line-height:1.15;text-align:center;white-space:nowrap}
+  .mobile-app-nav a[aria-current="location"]{color:#66e8ff;background:#163143}
+  .mobile-app-nav a:active{background:#244355}
+  .mobile-app-nav a:focus-visible{outline-offset:-2px}
+  footer{padding-bottom:24px}
+}
+@media (max-width:350px){.hero-actions{grid-template-columns:1fr}.hero-actions .primary-cta{grid-column:auto}.mobile-app-nav a{font-size:.57rem}.mobile-app-nav svg{width:21px;height:21px}}
+@media (hover:none){.mobile-app-nav a,.hero-img-effect,.messi-card,.journey-item .journey-content,.reel-item,.social-icon{transition:none}.messi-card:hover,.journey-item:hover .journey-content,.reel-item:hover,.social-icon:hover{transform:none}}
+@media print{.mobile-app-nav{display:none!important}}
