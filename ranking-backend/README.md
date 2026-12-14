@@ -10,3 +10,13 @@ Backend isolado para o jogo. Não publicar no Firebase de outros clientes: as re
 ## Projeto confirmado em 14/12/2026
 
 Projeto exclusivo: `lukinhas10-games`. Organização: EYAGENCIA. Console confirmado no plano Spark, sem app Web cadastrado. `.firebaserc` aponta somente para este projeto. Antes de qualquer deploy, confirmar autorização de faturamento Blaze e configurar app Web, Auth anônima, Firestore, App Check e testes de integração. A ativação pública continua desabilitada. Não alterar DNS ou hosting atual.
+
+## Teste isolado do ranking
+
+Depois de instalar as dependências com `npm install` em `functions`, execute em `ranking-backend` com Firebase CLI e Java instalados
+
+```sh
+firebase emulators:exec --only auth,firestore --project demo-lukinhas10 'node functions/integration.cjs'
+```
+
+O teste exige um banco de emulação vazio. Cria duas contas anônimas no emulador, chama os handlers diretamente e verifica as regras por REST. Não cobre o transporte das funções, o App Check, o índice em produção ou o navegador. Validar esses itens separadamente antes de ativar o ranking. O consentimento é uma declaração e não comprova o vínculo do responsável. A exclusão depende da sessão original. Definir um canal de atendimento para perda de sessão e validar a política de retenção antes da abertura pública.
