@@ -9,7 +9,7 @@ Backend isolado para o jogo. Não publicar no Firebase de outros clientes: as re
 
 ## Projeto confirmado em 14/12/2026
 
-Projeto exclusivo: `lukinhas10-games`. Organização: EYAGENCIA. Console confirmado no plano Spark, sem app Web cadastrado. `.firebaserc` aponta somente para este projeto. Antes de qualquer deploy, confirmar autorização de faturamento Blaze e configurar app Web, Auth anônima, Firestore, App Check e testes de integração. A ativação pública continua desabilitada. Não alterar DNS ou hosting atual.
+Projeto exclusivo: `lukinhas10-games`. Organização: EYAGENCIA. App Web Lukinhas10 Games registrado (`1:355159999538:web:0a1d59f1f1c6ae1fdae82b`). Firestore Standard em São Paulo com acesso direto negado. Login anônimo ativo e domínios lucasazambuja.com.br e www.lucasazambuja.com.br autorizados. `.firebaserc` aponta somente para este projeto. Antes de qualquer deploy, verificar o vínculo de faturamento e seus alertas, o índice lkRank, o App Check e os testes de integração. A ativação pública continua desabilitada. Não alterar DNS ou hosting atual.
 
 ## Teste isolado do ranking
 

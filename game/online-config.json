@@ -1,7 +1,10 @@
 {
   "enabled": false,
   "firebase": {
-    "projectId": "lukinhas10-games"
+    "projectId": "lukinhas10-games",
+    "authDomain": "lukinhas10-games.firebaseapp.com",
+    "messagingSenderId": "355159999538",
+    "appId": "1:355159999538:web:0a1d59f1f1c6ae1fdae82b"
   },
   "appCheckSiteKey": "",
   "region": "southamerica-east1"
