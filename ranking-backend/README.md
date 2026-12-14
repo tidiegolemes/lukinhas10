@@ -1,0 +1,8 @@
+# Ranking online — ativação pendente
+
+Backend isolado para o jogo. Não publicar no Firebase de outros clientes: as regras negam todos os acessos diretos ao Firestore. O jogo continua funcionando localmente com online-config.json desativado.
+
+1. Criar ou selecionar um projeto Firebase exclusivo do jogo, revisar orçamento e ativar Cloud Firestore e Cloud Functions (plano de faturamento exigido para deploy de Functions). Habilitar Authentication anônima, cadastrar o domínio oficial e um app Web. Configurar App Check (reCAPTCHA Enterprise) e permissões da conta de serviço conforme a documentação oficial.
+2. Em ranking-backend/functions: npm install && npm test. Em ranking-backend: firebase deploy --only functions,firestore:rules,firestore:indexes --project <projeto-exclusivo>. Configurar TTL no Firestore nos campos expires das coleções lkSessions e lkRank; revisar retenção e alertas de custo.
+3. Preencher game/online-config.json com configuração Web pública, chave de site App Check e região. Nunca colocar chave privada de conta de serviço no GitHub. Ativar enabled somente depois de testar begin/finish/list/erase em ambiente isolado.
+4. Validar consentimento, exclusão e privacidade com responsáveis e revisão jurídica antes de publicar ranking para crianças. Identificadores públicos são apelidos gerados, não nomes digitados. Pontuação oficial é a melhor rodada de cinco cobranças por período (UTC), distinta do XP acumulado local. A verificação por replay impede pontuação inventada, mas não elimina bots nem prova que um humano realizou o gesto. O link de duelo offline é recreativo e não verificado.

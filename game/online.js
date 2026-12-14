@@ -1,0 +1,11 @@
+(()=>{
+"use strict";
+let cfg=null,client=null,starting=null;const api={ready:false};
+api.init=async()=>{try{let r=await fetch("./online-config.json",{cache:"no-store"});if(!r.ok)return false;let c=await r.json();if(c.enabled!==true||!c.firebase?.projectId||!c.firebase?.apiKey||!c.firebase?.appId||!c.appCheckSiteKey)return false;cfg=c;api.ready=true;return true}catch(e){return false}};
+async function connect(){if(client)return client;if(!cfg)throw Error("Backend não configurado");if(!starting)starting=(async()=>{const base="https://www.gstatic.com/firebasejs/12.11.0/";const [a,b,c,d]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-functions.js"),import(base+"firebase-app-check.js")]);const app=a.initializeApp(cfg.firebase,"lukinhas-ranking");d.initializeAppCheck(app,{provider:new d.ReCaptchaEnterpriseProvider(cfg.appCheckSiteKey),isTokenAutoRefreshEnabled:true});const auth=b.getAuth(app);const fn=c.getFunctions(app,cfg.region||"southamerica-east1");await auth.authStateReady();client={auth,b,call:async(name,data)=>(await c.httpsCallable(fn,name)(data)).data};return client})().catch(e=>{starting=null;throw e});return starting}
+api.list=async period=>(await connect()).call("rankList",{period});
+api.begin=async()=>{const c=await connect();if(!c.auth.currentUser)await c.b.signInAnonymously(c.auth);return c.call("rankBegin",{consent:true})};
+api.finish=async(id,inputs)=>(await connect()).call("rankFinish",{id,inputs});
+api.erase=async()=>{const c=await connect();if(!c.auth.currentUser)return;await c.call("rankErase",{});await c.b.signOut(c.auth)};
+window.LK_ONLINE=api;
+})();
