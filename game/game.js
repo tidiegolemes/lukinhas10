@@ -5,7 +5,7 @@ const PLAYERS_KEY="lukinhas10-players-v1",ACTIVE_KEY="lukinhas10-active-player";
 function fresh(){return {records:{},best:0,daily:{}}}
 try{let v=JSON.parse(localStorage.getItem(PLAYERS_KEY)||"{}");if(v&&typeof v==="object"&&!Array.isArray(v))players=v;activePlayer=localStorage.getItem(ACTIVE_KEY)||"";if(!Object.prototype.hasOwnProperty.call(players,activePlayer))activePlayer="";}catch(e){}
 let data=fresh();
-try{const old=JSON.parse(localStorage.getItem(KEY)||"null");if(old&&old.records)data={records:old.records,best:Number(old.best)||0,daily:old.daily||{}};}catch(e){}
+try{const old=JSON.parse(localStorage.getItem(KEY)||"null");if(old&&old.records)data={records:old.records,best:Number(old.best)||0,daily:old.daily||{},avatar:old.avatar};}catch(e){}
 if(activePlayer&&players[activePlayer]?.progress)data=players[activePlayer].progress;
 function save(){try{if(activePlayer&&players[activePlayer]){players[activePlayer].progress=data;localStorage.setItem(PLAYERS_KEY,JSON.stringify(players));}else localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(ACTIVE_KEY,activePlayer);}catch(e){$("storage-note").textContent="Seu navegador não permitiu salvar a evolução.";}}
 function validAlias(value){const v=value.trim().replace(/\s+/g," ");return /^[\p{L}\p{N}_ -]{2,18}$/u.test(v)&&!/(?:\d[ -]?){7,}/.test(v)?v:""}
@@ -25,13 +25,30 @@ function dailyStats(history,today){
 }
 function mergeDaily(history,date,score){return {...(history||{}),[date]:Math.max(Number(history?.[date])||0,score)}}
 let sessionDay="";
+
+const AVATARS=[["ball","⚽","Camisa 10"],["boot","👟","Canhota"],["star","⭐","Estrela"],["bolt","⚡","Velocidade"],["shield","🛡️","Defensor"],["crown","👑","Campeão"]];
+function avatar(){return AVATARS.find(a=>a[0]===data.avatar)||AVATARS[0]}
+function renderAvatar(){
+ const current=avatar();$("avatar-current").textContent=current[1]+" "+current[2];$("stage-avatar").textContent=current[1];
+ document.querySelectorAll("[data-avatar]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.avatar===current[0])));
+}
+function localStats(){
+ const all=Object.values(players).map(p=>p.progress||fresh()),records=all.flatMap(p=>Object.values(p.records||{})),daily=all.reduce((n,p)=>n+Object.keys(p.daily||{}).length,0);
+ $("local-profiles").textContent=String(all.length);$("local-phases").textContent=String(records.filter(r=>r.stars>0).length);$("local-days").textContent=String(daily);
+}
+function renderAlbum(){
+ const cards=[["Estadual LSRDF","Futsal Sub-8 • 2026","../lucas-lsrdf-2026-trofeu.jpg","#estadual-lsrdf-2026",5],["Sul-Brasileiro BG26","Grêmio Sub-8 • 2026","../lucas-bg26.webp","#sul-brasileiro-bg26",4],["Copa IMX","Futsal Sub-8 • 2026","../lucas-copa-imx-futsal-sub8-2026-hd.jpg","#copa-imx-futsal-2026",6]];
+ const root=$("album-list");root.replaceChildren();
+ for(const [title,sub,src,anchor,phase] of cards){const link=document.createElement("a"),img=document.createElement("img"),name=document.createElement("strong"),desc=document.createElement("small"),tag=document.createElement("span");link.className="album-card";link.href="../"+anchor;img.src=src;img.alt=title+" de Lucas Azambuja";img.loading="lazy";img.width=160;img.height=105;name.textContent=title;desc.textContent=sub;tag.textContent=data.records[phase]?.stars?"🏅 Fase conquistada":"⚽ Conheça a história";link.append(img,name,desc,tag);root.append(link);}
+}
+
 function renderRewards(){
  const today=day(),stats=dailyStats(data.daily,today),records=Object.values(data.records||{}),stars=records.reduce((a,r)=>a+(Number(r.stars)||0),0),passed=records.filter(r=>r.stars>0).length;
  $("daily").textContent=stats.today?"✓ DESAFIO DO DIA • JOGAR DE NOVO":"⚡ DESAFIO DO DIA";
  $("training-days").textContent=stats.week+"/7";
  $("training-best").textContent=stats.best+" "+(stats.best===1?"dia":"dias");
  $("training-bar").value=stats.week;
- const trophies=[["⚽","Primeiro gol","Conclua uma fase",passed>=1],["⭐","Colecionador","Ganhe 12 estrelas",stars>=12],["🎯","Craque do treino","Conclua 6 fases",passed>=6],["🏅","Treino de campeão","Complete 3 desafios em dias diferentes",stats.days>=3],["🏆","Jornada completa","Conclua todas as fases",passed>=L.length],["👑","Lenda das estrelas","Ganhe todas as estrelas",stars>=L.length*3]];
+ const trophies=[["⚽","Primeiro gol","Conclua uma fase",passed>=1],["⭐","Colecionador","Ganhe 12 estrelas",stars>=12],["🎯","Craque do treino","Conclua 6 fases",passed>=6],["🏅","Treino de campeão","Complete 3 desafios em dias diferentes",stats.days>=3],["🏆","Jornada original","Conclua as 24 fases originais",Array.from({length:24},(_,i)=>data.records[i]).every(r=>r?.stars>0)],["👑","Lenda das estrelas","Ganhe 72 estrelas nas fases originais",Array.from({length:24},(_,i)=>Number(data.records[i]?.stars)||0).reduce((a,b)=>a+b,0)>=72],["🥇","Academia do 10","Conclua as primeiras 30 fases",Array.from({length:30},(_,i)=>data.records[i]).every(r=>r?.stars>0)],["🌟","Camisa 10 lendário","Conclua todas as 36 fases",passed>=L.length]];
  $("trophy-count").textContent=trophies.filter(t=>t[3]).length+"/"+trophies.length;
  const root=$("trophy-list");root.replaceChildren();
  for(const [emoji,title,desc,won] of trophies){const card=document.createElement("div"),icon=document.createElement("span"),name=document.createElement("strong"),label=document.createElement("small");card.className="trophy-item"+(won?" earned":"");icon.textContent=won?emoji:"🔒";name.textContent=title;label.textContent=won?"Conquistado!":desc;card.append(icon,name,label);root.append(card);}
@@ -60,7 +77,7 @@ function show(name){
  screen=name;
  for(const key of ["home","play","journey","result","record"]){$("screen-"+key).hidden=key!==name;}
  document.querySelectorAll(".app-nav button").forEach(b=>{const on=b.dataset.screen===(name==="result"?"play":name);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
- totals();if(name==="home"||name==="journey")renderRewards();if(name==="record"){recordList();ranking();monthlyLocal()}if(name==="journey")map();
+ totals();if(name==="home"||name==="journey"){renderRewards();renderAvatar()}if(name==="record"){recordList();ranking();monthlyLocal();localStats()}if(name==="journey"){map();renderAlbum()}
  window.scrollTo({top:0,behavior:"auto"});
 }
 function resume(){if(sessionStarted&&!ended){show("play");return}let i=L.findIndex((l,j)=>E.unlocked(data.records,j)&&!data.records[j]?.stars);if(i<0)i=L.length-1;start(i,"career",true)}
@@ -76,21 +93,22 @@ function celebrate(win){
 function map(){
  const root=$("levels");root.replaceChildren();
  L.forEach((l,i)=>{
+  if(i%6===0){const heading=document.createElement("h3");heading.className="chapter-title";heading.textContent=["1 · Primeiros passos","2 · A evolução","3 · Canhota de ouro","4 · A grande decisão","5 · Academia do 10","6 · Lenda da canhota"][i/6];root.append(heading)}
   const open=E.unlocked(data.records,i),r=data.records[i],b=document.createElement("button"),num=document.createElement("b"),copy=document.createElement("span"),title=document.createElement("strong"),sub=document.createElement("small"),star=document.createElement("span");
   b.type="button";b.className="level"+(mode==="career"&&i===index?" selected":"");b.disabled=!open;
-  num.textContent=open?(r?.stars?"🏆":i===0?"⚽":i===1?"🎯":i===L.length-1?"👑":"🏟"):"🔒";b.setAttribute("aria-label",(i+1)+". "+l.title+(open?"":" — bloqueada"));title.textContent=l.title;sub.textContent=l.sub;copy.className="level-copy";copy.append(title,sub);
+  num.textContent=open?(r?.stars?"🏆":i===0?"⚽":i===1?"🎯":i===L.length-1?"👑":"🏟"):"🔒";b.setAttribute("aria-label",(i+1)+". "+l.title+(open?"":" — bloqueada"));title.textContent=l.title;sub.textContent=l.sub+" · "+(l.need<=2?"Iniciante":l.need===3?"Intermediário":l.need===4?"Avançado":"Lendário");copy.className="level-copy";copy.append(title,sub);
   star.className="stars";let n=r?r.stars:0;star.textContent=open?"★".repeat(n)+"☆".repeat(3-n):"—";b.append(num,copy,star);b.onclick=()=>start(i,"career",true);root.append(b);
  });
 }
 function ui(){
  $("score").textContent=score;$("goals").textContent=goals;$("goals-label").textContent=level.skill?"🎯 ACERTOS":"⚽ GOLS";$("shots").textContent=shots;$("record").textContent=Math.max(score,data.best);$("xp").textContent=Object.values(data.records).reduce((a,b)=>a+(Number(b.score)||0),0);
- $("stage").textContent=level.title;$("stage-sub").textContent=level.sub;$("target").textContent="Meta: "+level.need+"/5 "+(level.skill?({left:"no ângulo esquerdo",right:"no ângulo direito",corner:"no ângulo",curve:"com efeito"}[level.skill]):"gols");$("progress").style.width=(5-shots)*20+"%";
+ renderAvatar();$("stage").textContent=level.title;$("stage-sub").textContent=level.sub;$("target").textContent="Meta: "+level.need+"/5 "+(level.skill?({left:"no ângulo esquerdo",right:"no ângulo direito",corner:"no ângulo",curve:"com efeito"}[level.skill]):"gols");$("progress").style.width=(5-shots)*20+"%";
  $("shoot").disabled=!!flight||ended;$("retry").disabled=!!flight;$("result").hidden=!ended;$("duel-result").hidden=!(ended&&mode==="duel");$("retry").disabled=!!flight||mode==="online";$("next").hidden=!(ended&&mode==="career"&&index<L.length-1&&E.unlocked(data.records,index+1));$("record-link").href="../"+level.anchor;$("daily").setAttribute("aria-pressed",String(mode==="daily"));$("shot-dots").textContent="●".repeat(shots)+"○".repeat(5-shots);$("gesture-tip").hidden=shots!==5||!!drag||!!flight||ended;totals();
 }
 function start(i,m,scroll=false){
  if(m==="career"&&!E.unlocked(data.records,i))return;
  index=i;mode=m;sessionDay=day();level=L[i];if(m==="duel"||m==="online"){level=D.level(duelSeed);if(m==="online"){level.title="Rodada oficial";level.sub="Ranking geral • 5 cobranças";}duelInputs=[];}
- if(m==="daily"){let n=Number(sessionDay.replace(/-/g,""));level={...L[n%L.length],title:"Desafio do dia",sub:"5 cobranças • recorde diário",need:3,wall:2+n%3,keeper:2+n%4,skill:undefined};}else if(m==="precision"){level={...L[0],title:"Desafio de precisão",sub:"Acerte o ângulo",wall:4,keeper:4,need:3,skill:"corner"};}else if(m==="curve"){level={...L[0],title:"Desafio de efeito",sub:"Desenhe uma curva",wall:4,keeper:4,need:3,skill:"curve"};}
+ if(m==="daily"){let n=Number(sessionDay.replace(/-/g,""));level={...L[n%24],title:"Desafio do dia",sub:"5 cobranças • recorde diário",need:3,wall:2+n%3,keeper:2+n%4,skill:undefined};}else if(m==="precision"){level={...L[0],title:"Desafio de precisão",sub:"Acerte o ângulo",wall:4,keeper:4,need:3,skill:"corner"};}else if(m==="curve"){level={...L[0],title:"Desafio de efeito",sub:"Desenhe uma curva",wall:4,keeper:4,need:3,skill:"curve"};}
  score=0;goals=0;shots=5;streak=0;drag=null;flight=null;ended=false;feedback="";$("message").textContent="Arraste da bola até um ponto do gol e solte.";map();ui();if(scroll){sessionStarted=true;show("play");}
 }
 function finish(){
@@ -128,6 +146,7 @@ async function submitOnline(round,inputs,expected){const current=++submission;tr
 $("rank-start").onclick=beginOnline;$("rank-erase").onclick=async()=>{if(onlineBusy||!online?.ready||!confirm("Excluir sua participação e pontuações online?"))return;onlineBusy=true;listRequest++;submission++;onlineRound=null;try{const erased=await online.erase();listRequest++;$("online-status").textContent=erased?"Participação online excluída.":"Nenhuma sessão online neste navegador. Use o navegador da rodada.";$("rank-consent").checked=false;$("online-list").replaceChildren()}catch(e){$("online-status").textContent="Não foi possível excluir. Tente novamente."}finally{onlineBusy=false}};
 document.querySelectorAll("[data-period]").forEach(b=>b.onclick=()=>loadOnline(b.dataset.period));
 if(online)online.init().then(ok=>{if(ok){$("online-label").textContent="Online";$("online-status").textContent="Rodadas oficiais validadas no servidor.";$("online-controls").hidden=false}}).catch(()=>{});
+document.querySelectorAll("[data-avatar]").forEach(b=>b.onclick=()=>{if(!AVATARS.some(a=>a[0]===b.dataset.avatar))return;data.avatar=b.dataset.avatar;save();renderAvatar()});
 $("continue").onclick=resume;$("go-journey").onclick=()=>show("journey");$("result-journey").onclick=()=>show("journey");$("record-play").onclick=resume;$("record-share").onclick=()=>$("share").onclick();
 document.querySelectorAll(".app-nav button").forEach(b=>b.onclick=()=>{if(b.dataset.screen==="play"){if(ended)show("result");else resume()}else show(b.dataset.screen)});
 function soundLabel(){$("sound").textContent=soundOn?"♪":"♪̸";$("sound").setAttribute("aria-pressed",String(soundOn));$("sound").setAttribute("aria-label",soundOn?"Silenciar som":"Ativar som")}
