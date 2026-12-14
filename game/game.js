@@ -15,6 +15,35 @@ function ranking(){const root=$("ranking-list");root.replaceChildren();const row
 $("player-form").addEventListener("submit",e=>{e.preventDefault();const name=validAlias($("player-name").value);if(!name){$("player-status").textContent="Escolha um apelido de 2 a 18 letras ou números.";return}const existing=Object.keys(players).find(id=>players[id].name.toLocaleLowerCase("pt-BR")===name.toLocaleLowerCase("pt-BR"));if(existing){switchPlayer(existing);$("player-status").textContent="Perfil selecionado!";return}const id="p-"+(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2));const first=Object.keys(players).length===0&&!activePlayer;const legacy=first?data:fresh();save();if(first){try{localStorage.removeItem(KEY)}catch(e){}}players[id]={name,progress:legacy};activePlayer=id;data=legacy;sessionStarted=false;start(0,"career");save();refreshPlayers();$("player-status").textContent="✓ Perfil salvo neste dispositivo.";show("home");});
 $("player-select").addEventListener("change",e=>switchPlayer(e.target.value));
 function day(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function dailyStats(history,today){
+ const dates=Object.keys(history||{}).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=today).sort();
+ const offset=d=>Date.parse(d+"T00:00:00Z")/86400000;
+ let best=0,run=0,prev=-Infinity;
+ for(const d of dates){const n=offset(d);run=n===prev+1?run+1:1;best=Math.max(best,run);prev=n;}
+ const weekStart=offset(today)-((new Date(today+"T00:00:00Z").getUTCDay()+6)%7);
+ return {days:dates.length,best,week:dates.filter(d=>offset(d)>=weekStart).length,today:dates.includes(today),month:Math.max(0,...dates.filter(d=>d.slice(0,7)===today.slice(0,7)).map(d=>Number(history[d])||0))};
+}
+function mergeDaily(history,date,score){return {...(history||{}),[date]:Math.max(Number(history?.[date])||0,score)}}
+let sessionDay="";
+function renderRewards(){
+ const today=day(),stats=dailyStats(data.daily,today),records=Object.values(data.records||{}),stars=records.reduce((a,r)=>a+(Number(r.stars)||0),0),passed=records.filter(r=>r.stars>0).length;
+ $("daily").textContent=stats.today?"✓ DESAFIO DO DIA • JOGAR DE NOVO":"⚡ DESAFIO DO DIA";
+ $("training-days").textContent=stats.week+"/7";
+ $("training-best").textContent=stats.best+" "+(stats.best===1?"dia":"dias");
+ $("training-bar").value=stats.week;
+ const trophies=[["⚽","Primeiro gol","Conclua uma fase",passed>=1],["⭐","Colecionador","Ganhe 12 estrelas",stars>=12],["🎯","Craque do treino","Conclua 6 fases",passed>=6],["🏅","Treino de campeão","Complete 3 desafios em dias diferentes",stats.days>=3],["🏆","Jornada completa","Conclua todas as fases",passed>=L.length],["👑","Lenda das estrelas","Ganhe todas as estrelas",stars>=L.length*3]];
+ $("trophy-count").textContent=trophies.filter(t=>t[3]).length+"/"+trophies.length;
+ const root=$("trophy-list");root.replaceChildren();
+ for(const [emoji,title,desc,won] of trophies){const card=document.createElement("div"),icon=document.createElement("span"),name=document.createElement("strong"),label=document.createElement("small");card.className="trophy-item"+(won?" earned":"");icon.textContent=won?emoji:"🔒";name.textContent=title;label.textContent=won?"Conquistado!":desc;card.append(icon,name,label);root.append(card);}
+}
+function monthlyLocal(){
+ const today=day(),root=$("monthly-list");
+ root.replaceChildren();
+ const rows=Object.values(players).filter(p=>Object.keys(p.progress?.daily||{}).some(d=>d.slice(0,7)===today.slice(0,7)&&d<=today)).map(p=>({name:p.name,xp:dailyStats(p.progress?.daily,today).month})).sort((a,b)=>b.xp-a.xp||a.name.localeCompare(b.name));
+ if(!rows.length){const msg=document.createElement("p");msg.className="note";msg.textContent="Complete um desafio diário com um apelido salvo para aparecer aqui.";root.append(msg);}
+ rows.forEach((p,i)=>{const row=document.createElement("div"),rank=document.createElement("b"),name=document.createElement("span"),xp=document.createElement("strong");row.className="rank-row";rank.textContent=String(i+1);name.textContent=p.name;xp.textContent=p.xp+" XP";row.append(rank,name,xp);root.append(row);});
+}
+
 let index=0,mode="career",level=L[0],score=0,goals=0,shots=5,streak=0,drag=null,flight=null,ended=false,keeper=0,feedback="",install=null,frame=0;
 let duelSeed=0,duelTarget=null,duelInputs=[],onlineRound=null,onlineBusy=false,sessionStarted=false,screen="home",soundOn=false,audio=null,burstTimer=null,feedbackAt=0;
 try{soundOn=localStorage.getItem("lukinhas10-sound")==="on"}catch(e){}
@@ -31,7 +60,7 @@ function show(name){
  screen=name;
  for(const key of ["home","play","journey","result","record"]){$("screen-"+key).hidden=key!==name;}
  document.querySelectorAll(".app-nav button").forEach(b=>{const on=b.dataset.screen===(name==="result"?"play":name);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
- totals();if(name==="record"){recordList();ranking()}if(name==="journey")map();
+ totals();if(name==="home"||name==="journey")renderRewards();if(name==="record"){recordList();ranking();monthlyLocal()}if(name==="journey")map();
  window.scrollTo({top:0,behavior:"auto"});
 }
 function resume(){if(sessionStarted&&!ended){show("play");return}let i=L.findIndex((l,j)=>E.unlocked(data.records,j)&&!data.records[j]?.stars);if(i<0)i=L.length-1;start(i,"career",true)}
@@ -60,14 +89,14 @@ function ui(){
 }
 function start(i,m,scroll=false){
  if(m==="career"&&!E.unlocked(data.records,i))return;
- index=i;mode=m;level=L[i];if(m==="duel"||m==="online"){level=D.level(duelSeed);if(m==="online"){level.title="Rodada oficial";level.sub="Ranking geral • 5 cobranças";}duelInputs=[];}
- if(m==="daily"){let n=Number(day().replace(/-/g,""));level={...L[n%L.length],title:"Desafio do dia",sub:"5 cobranças • recorde diário",need:3,wall:2+n%3,keeper:2+n%4,skill:undefined};}else if(m==="precision"){level={...L[0],title:"Desafio de precisão",sub:"Acerte o ângulo",wall:4,keeper:4,need:3,skill:"corner"};}else if(m==="curve"){level={...L[0],title:"Desafio de efeito",sub:"Desenhe uma curva",wall:4,keeper:4,need:3,skill:"curve"};}
+ index=i;mode=m;sessionDay=day();level=L[i];if(m==="duel"||m==="online"){level=D.level(duelSeed);if(m==="online"){level.title="Rodada oficial";level.sub="Ranking geral • 5 cobranças";}duelInputs=[];}
+ if(m==="daily"){let n=Number(sessionDay.replace(/-/g,""));level={...L[n%L.length],title:"Desafio do dia",sub:"5 cobranças • recorde diário",need:3,wall:2+n%3,keeper:2+n%4,skill:undefined};}else if(m==="precision"){level={...L[0],title:"Desafio de precisão",sub:"Acerte o ângulo",wall:4,keeper:4,need:3,skill:"corner"};}else if(m==="curve"){level={...L[0],title:"Desafio de efeito",sub:"Desenhe uma curva",wall:4,keeper:4,need:3,skill:"curve"};}
  score=0;goals=0;shots=5;streak=0;drag=null;flight=null;ended=false;feedback="";$("message").textContent="Arraste da bola até um ponto do gol e solte.";map();ui();if(scroll){sessionStarted=true;show("play");}
 }
 function finish(){
  ended=true;if(goals===5)score+=500;data.best=Math.max(data.best,score);let stars=E.stars(goals,level.need);
- if(mode==="career")data.records=E.finish(data.records,index,score,goals);else if(mode==="daily")data.daily={[day()]:Math.max(data.daily[day()]||0,score)};
- save();$("result-title").textContent=stars?"Desafio concluído!":"Continue treinando!";$("result-stars").textContent="★".repeat(stars)+"☆".repeat(3-stars);$("result-detail").textContent=goals+"/5 "+(level.skill?"acertos":"gols")+" · "+score+" XP"+(goals===5?" · bônus perfeito +500 XP":"");$("result-next").textContent=mode==="daily"?"Recorde de hoje: "+data.daily[day()]+" XP":mode!=="career"?(stars?"Meta atingida!":"Tente atingir a meta de "+level.need+" acertos."):stars?(index===L.length-1?"Jornada concluída!":"Próxima fase desbloqueada."):"Faça "+level.need+" "+(level.skill?"acertos":"gols")+" para avançar.";if(mode==="duel"){const target=duelTarget;$("duel-outcome").textContent=target===null?"Seu desafio está pronto!":score>target?"Você superou o desafio!":score===target?"Empate!":"Seu amigo ainda está na frente";$("duel-score").textContent=score+" XP"+(target===null?"":" · Meta "+target+" XP");$("duel-link").href=D.link(duelSeed,score);$("duel-whatsapp").href="https://wa.me/?text="+encodeURIComponent("Fiz "+score+" XP no Duelo Lukinhas10. Consegue superar nas mesmas cinco cobranças? "+D.link(duelSeed,score));$("result-next").textContent="Compartilhe as mesmas 5 cobranças.";}if(mode==="online"){const round=onlineRound;onlineRound=null;$("result-next").textContent="Validando pontuação…";if(round)submitOnline(round,duelInputs.slice(),score);}map();ui();if(screen==="play")show("result");
+ if(mode==="career")data.records=E.finish(data.records,index,score,goals);else if(mode==="daily")data.daily=mergeDaily(data.daily,sessionDay||day(),score);
+ save();$("result-title").textContent=stars?"Desafio concluído!":"Continue treinando!";$("result-stars").textContent="★".repeat(stars)+"☆".repeat(3-stars);$("result-detail").textContent=goals+"/5 "+(level.skill?"acertos":"gols")+" · "+score+" XP"+(goals===5?" · bônus perfeito +500 XP":"");$("result-next").textContent=mode==="daily"?"Recorde do desafio: "+data.daily[sessionDay||day()]+" XP":mode!=="career"?(stars?"Meta atingida!":"Tente atingir a meta de "+level.need+" acertos."):stars?(index===L.length-1?"Jornada concluída!":"Próxima fase desbloqueada."):"Faça "+level.need+" "+(level.skill?"acertos":"gols")+" para avançar.";if(mode==="duel"){const target=duelTarget;$("duel-outcome").textContent=target===null?"Seu desafio está pronto!":score>target?"Você superou o desafio!":score===target?"Empate!":"Seu amigo ainda está na frente";$("duel-score").textContent=score+" XP"+(target===null?"":" · Meta "+target+" XP");$("duel-link").href=D.link(duelSeed,score);$("duel-whatsapp").href="https://wa.me/?text="+encodeURIComponent("Fiz "+score+" XP no Duelo Lukinhas10. Consegue superar nas mesmas cinco cobranças? "+D.link(duelSeed,score));$("result-next").textContent="Compartilhe as mesmas 5 cobranças.";}if(mode==="online"){const round=onlineRound;onlineRound=null;$("result-next").textContent="Validando pontuação…";if(round)submitOnline(round,duelInputs.slice(),score);}map();ui();if(screen==="play")show("result");
 }
 function resolve(f){flight=null;let add=f.s.points;if(f.s.result==="gol"&&f.s.qualifies){goals++;streak++;if(streak%3===0)add+=300;}else streak=0;score+=add;data.best=Math.max(data.best,score);save();feedback=f.s.result==="gol"&&!f.s.qualifies?"GOL! FORA DA META":words[f.s.result];feedbackAt=performance.now();celebrate(f.s.result==="gol");$("message").textContent=feedback+(add?" +"+add+" XP":"");if(shots===0)finish();else ui();}
 function launch(input){if(flight||ended||shots===0)return;drag=null;feedback="";audioReady();if(mode==="duel"||mode==="online"){input=D.normalize(input);keeper=D.keeper(duelSeed,5-shots);duelInputs.push(input);}let s=E.shot(input,level,keeper);shots--;flight={s:s,start:performance.now(),duration:650+(1-s.power)*420,k:keeper};$("message").textContent="Lukinhas na cobrança de esquerda...";ui();}
