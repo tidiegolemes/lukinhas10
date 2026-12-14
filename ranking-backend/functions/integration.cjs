@@ -39,10 +39,19 @@ async function test(){
   const [high,low]=await Promise.all([finish(a,one.id),finish(b,two.id,miss)]);
   assert.ok(high.score>low.score);
   await assert.rejects(finish(a,one.id),{code:"failed-precondition"});
-  for(const period of ["day","week","all"]){
+  for(const period of ["day","week","all","month"]){
     const rows = await call("rankList",b,{period});
     assert.deepEqual(rows,[{...high,mine:false},{...low,mine:true}]);
   }
+  await assert.rejects(call("rankAdminStats",a),{code:"permission-denied"});
+  await assert.rejects(call("rankAdminStats",null),{code:"permission-denied"});
+  const admin=await auth.createUser({email:"admin@example.com",emailVerified:true});
+  await auth.setCustomUserClaims(admin.uid,{lkAdmin:true});
+  // A forged token-like object must still fail if the account has no Google provider.
+  await assert.rejects(call("rankAdminStats",{uid:admin.uid,token:{lkAdmin:true,email_verified:true,firebase:{sign_in_provider:"google.com"}}}),{code:"permission-denied"});
+  const monthKey="month_"+new Date().toISOString().slice(0,7);
+  assert.equal((await db.collection("lkRank").where("period","==",monthKey).get()).size,2);
+  const stats=await db.collection("lkStatsDaily").get();assert.equal(stats.size,1);assert.equal(stats.docs[0].data().rounds,2);
   const path = 'http://127.0.0.1:8080/v1/projects/'+project+'/databases/(default)/documents/lkRank/'+a.uid+'_all';
   for(const method of ["GET","PATCH"]){
     const r=await fetch(path,{method,...(method==="PATCH"?{body:'{"fields":{}}',headers:{"content-type":"application/json"}}:{})});
