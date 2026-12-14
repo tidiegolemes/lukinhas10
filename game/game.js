@@ -1,9 +1,19 @@
 (()=>{
 "use strict";
 const L=window.LK_LEVELS,E=window.LK_ENGINE,$=id=>document.getElementById(id),c=$("field"),g=c.getContext("2d"),W=420,H=490,BY=423,GY=181,KEY="lukinhas10-game-v1";
-let data={records:{},best:0,daily:{}};
+const PLAYERS_KEY="lukinhas10-players-v1",ACTIVE_KEY="lukinhas10-active-player";let players={},activePlayer="";
+function fresh(){return {records:{},best:0,daily:{}}}
+try{let v=JSON.parse(localStorage.getItem(PLAYERS_KEY)||"{}");if(v&&typeof v==="object"&&!Array.isArray(v))players=v;activePlayer=localStorage.getItem(ACTIVE_KEY)||"";if(!Object.prototype.hasOwnProperty.call(players,activePlayer))activePlayer="";}catch(e){}
+let data=fresh();
 try{const old=JSON.parse(localStorage.getItem(KEY)||"null");if(old&&old.records)data={records:old.records,best:Number(old.best)||0,daily:old.daily||{}};}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){$("storage-note").textContent="Seu navegador não permitiu salvar a evolução.";}}
+if(activePlayer&&players[activePlayer]?.progress)data=players[activePlayer].progress;
+function save(){try{if(activePlayer&&players[activePlayer]){players[activePlayer].progress=data;localStorage.setItem(PLAYERS_KEY,JSON.stringify(players));}else localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(ACTIVE_KEY,activePlayer);}catch(e){$("storage-note").textContent="Seu navegador não permitiu salvar a evolução.";}}
+function validAlias(value){const v=value.trim().replace(/\s+/g," ");return /^[\p{L}\p{N}_ -]{2,18}$/u.test(v)&&!/(?:\d[ -]?){7,}/.test(v)?v:""}
+function refreshPlayers(){const root=$("player-select");root.replaceChildren();const guest=document.createElement("option");guest.value="";guest.textContent="Visitante";root.append(guest);for(const [id,p] of Object.entries(players)){const o=document.createElement("option");o.value=id;o.textContent=p.name;root.append(o)}root.value=activePlayer;$("player-name").value=activePlayer?players[activePlayer].name:"";}
+function switchPlayer(id){if(id&&!Object.prototype.hasOwnProperty.call(players,id))return;save();activePlayer=id;data=fresh();try{if(id)data=players[id].progress||fresh();else{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&v.records)data=v}}catch(e){}sessionStarted=false;start(0,"career");save();refreshPlayers();show("home");}
+function ranking(){const root=$("ranking-list");root.replaceChildren();const rows=Object.values(players).map(p=>({name:p.name,best:Number(p.progress?.best)||0,xp:Object.values(p.progress?.records||{}).reduce((a,r)=>a+(Number(r.score)||0),0)})).sort((a,b)=>b.xp-a.xp||b.best-a.best||a.name.localeCompare(b.name));if(!rows.length){const msg=document.createElement("p");msg.className="note";msg.textContent="Cadastre seu apelido para entrar no ranking.";root.append(msg);return}rows.forEach((p,i)=>{const row=document.createElement("div"),rank=document.createElement("b"),name=document.createElement("span"),xp=document.createElement("strong");row.className="rank-row";rank.textContent=["🥇","🥈","🥉"][i]||String(i+1);name.textContent=p.name;xp.textContent=p.xp+" XP";row.append(rank,name,xp);root.append(row)})}
+$("player-form").addEventListener("submit",e=>{e.preventDefault();const name=validAlias($("player-name").value);if(!name){$("player-status").textContent="Escolha um apelido de 2 a 18 letras ou números.";return}const existing=Object.keys(players).find(id=>players[id].name.toLocaleLowerCase("pt-BR")===name.toLocaleLowerCase("pt-BR"));if(existing){switchPlayer(existing);$("player-status").textContent="Perfil selecionado!";return}const id="p-"+(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2));const first=Object.keys(players).length===0&&!activePlayer;const legacy=first?data:fresh();save();if(first){try{localStorage.removeItem(KEY)}catch(e){}}players[id]={name,progress:legacy};activePlayer=id;data=legacy;sessionStarted=false;start(0,"career");save();refreshPlayers();$("player-status").textContent="✓ Perfil salvo neste dispositivo.";show("home");});
+$("player-select").addEventListener("change",e=>switchPlayer(e.target.value));
 function day(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 let index=0,mode="career",level=L[0],score=0,goals=0,shots=5,streak=0,drag=null,flight=null,ended=false,keeper=0,feedback="",install=null,frame=0;
 let sessionStarted=false,screen="home",soundOn=false,audio=null,burstTimer=null,feedbackAt=0;
@@ -12,7 +22,7 @@ const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const words={gol:"GOOOL!",fora:"FORA!",barreira:"NA BARREIRA!",defesa:"DEFENDEU!",trave:"NA TRAVE!",fraco:"CHUTE FRACO"};
 function totals(){
  const xp=Object.values(data.records).reduce((a,b)=>a+(Number(b.score)||0),0),stars=Object.values(data.records).reduce((a,b)=>a+(Number(b.stars)||0),0);
- $("home-record").textContent=Math.max(score,data.best);$("home-stars").textContent=stars+"/18";$("home-xp").textContent=xp;$("record-big").textContent=Math.max(score,data.best)+" XP";$("record-day").textContent="Desafio de hoje: "+(data.daily[day()]||0)+" XP";
+ $("home-record").textContent=Math.max(score,data.best);$("home-stars").textContent=stars+"/"+(L.length*3);$("home-xp").textContent=xp;$("record-big").textContent=Math.max(score,data.best)+" XP";$("record-day").textContent="Desafio de hoje: "+(data.daily[day()]||0)+" XP";
 }
 function recordList(){const root=$("record-list");root.replaceChildren();L.forEach((l,i)=>{const row=document.createElement("div"),a=document.createElement("span"),b=document.createElement("strong");row.className="record-row";a.textContent=l.title;b.textContent=(data.records[i]?.score||0)+" XP";row.append(a,b);root.append(row)})}
 function show(name){
@@ -20,7 +30,7 @@ function show(name){
  screen=name;
  for(const key of ["home","play","journey","result","record"]){$("screen-"+key).hidden=key!==name;}
  document.querySelectorAll(".app-nav button").forEach(b=>{const on=b.dataset.screen===(name==="result"?"play":name);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
- totals();if(name==="record")recordList();if(name==="journey")map();
+ totals();if(name==="record"){recordList();ranking()}if(name==="journey")map();
  window.scrollTo({top:0,behavior:"auto"});
 }
 function resume(){if(sessionStarted&&!ended){show("play");return}let i=L.findIndex((l,j)=>E.unlocked(data.records,j)&&!data.records[j]?.stars);if(i<0)i=L.length-1;start(i,"career",true)}
@@ -38,27 +48,27 @@ function map(){
  L.forEach((l,i)=>{
   const open=E.unlocked(data.records,i),r=data.records[i],b=document.createElement("button"),num=document.createElement("b"),copy=document.createElement("span"),title=document.createElement("strong"),sub=document.createElement("small"),star=document.createElement("span");
   b.type="button";b.className="level"+(mode==="career"&&i===index?" selected":"");b.disabled=!open;
-  num.textContent=open?(r?.stars?"🏆":i===0?"⚽":i===1?"🎯":i===5?"👑":"🏟"):"🔒";b.setAttribute("aria-label",(i+1)+". "+l.title+(open?"":" — bloqueada"));title.textContent=l.title;sub.textContent=l.sub;copy.className="level-copy";copy.append(title,sub);
+  num.textContent=open?(r?.stars?"🏆":i===0?"⚽":i===1?"🎯":i===L.length-1?"👑":"🏟"):"🔒";b.setAttribute("aria-label",(i+1)+". "+l.title+(open?"":" — bloqueada"));title.textContent=l.title;sub.textContent=l.sub;copy.className="level-copy";copy.append(title,sub);
   star.className="stars";let n=r?r.stars:0;star.textContent=open?"★".repeat(n)+"☆".repeat(3-n):"—";b.append(num,copy,star);b.onclick=()=>start(i,"career",true);root.append(b);
  });
 }
 function ui(){
- $("score").textContent=score;$("goals").textContent=goals;$("shots").textContent=shots;$("record").textContent=Math.max(score,data.best);$("xp").textContent=Object.values(data.records).reduce((a,b)=>a+(Number(b.score)||0),0);
- $("stage").textContent=level.title;$("stage-sub").textContent=level.sub;$("target").textContent="Meta: "+level.need+" de 5 gols";$("progress").style.width=(5-shots)*20+"%";
+ $("score").textContent=score;$("goals").textContent=goals;$("goals-label").textContent=level.skill?"🎯 ACERTOS":"⚽ GOLS";$("shots").textContent=shots;$("record").textContent=Math.max(score,data.best);$("xp").textContent=Object.values(data.records).reduce((a,b)=>a+(Number(b.score)||0),0);
+ $("stage").textContent=level.title;$("stage-sub").textContent=level.sub;$("target").textContent="Meta: "+level.need+"/5 "+(level.skill?({left:"no ângulo esquerdo",right:"no ângulo direito",corner:"no ângulo",curve:"com efeito"}[level.skill]):"gols");$("progress").style.width=(5-shots)*20+"%";
  $("shoot").disabled=!!flight||ended;$("retry").disabled=!!flight;$("result").hidden=!ended;$("next").hidden=!(ended&&mode==="career"&&index<L.length-1&&E.unlocked(data.records,index+1));$("record-link").href="../"+level.anchor;$("daily").setAttribute("aria-pressed",String(mode==="daily"));$("shot-dots").textContent="●".repeat(shots)+"○".repeat(5-shots);$("gesture-tip").hidden=shots!==5||!!drag||!!flight||ended;totals();
 }
 function start(i,m,scroll=false){
  if(m==="career"&&!E.unlocked(data.records,i))return;
  index=i;mode=m;level=L[i];
- if(m==="daily"){let n=Number(day().replace(/-/g,""));level={...L[n%L.length],title:"Desafio do dia",sub:"5 cobranças • recorde diário",need:3,wall:2+n%3,keeper:2+n%4};}
+ if(m==="daily"){let n=Number(day().replace(/-/g,""));level={...L[n%L.length],title:"Desafio do dia",sub:"5 cobranças • recorde diário",need:3,wall:2+n%3,keeper:2+n%4,skill:undefined};}else if(m==="precision"){level={...L[0],title:"Desafio de precisão",sub:"Acerte o ângulo",wall:4,keeper:4,need:3,skill:"corner"};}else if(m==="curve"){level={...L[0],title:"Desafio de efeito",sub:"Desenhe uma curva",wall:4,keeper:4,need:3,skill:"curve"};}
  score=0;goals=0;shots=5;streak=0;drag=null;flight=null;ended=false;feedback="";$("message").textContent="Arraste da bola até um ponto do gol e solte.";map();ui();if(scroll){sessionStarted=true;show("play");}
 }
 function finish(){
  ended=true;if(goals===5)score+=500;data.best=Math.max(data.best,score);let stars=E.stars(goals,level.need);
- if(mode==="career")data.records=E.finish(data.records,index,score,goals);else data.daily={[day()]:Math.max(data.daily[day()]||0,score)};
- save();$("result-title").textContent=stars?"Desafio concluído!":"Continue treinando!";$("result-stars").textContent="★".repeat(stars)+"☆".repeat(3-stars);$("result-detail").textContent=goals+"/5 gols · "+score+" XP"+(goals===5?" · bônus perfeito +500 XP":"");$("result-next").textContent=mode==="daily"?"Recorde de hoje: "+data.daily[day()]+" XP":stars?(index===L.length-1?"Jornada concluída!":"Próxima fase desbloqueada."):"Marque "+level.need+" gols para avançar.";map();ui();if(screen==="play")show("result");
+ if(mode==="career")data.records=E.finish(data.records,index,score,goals);else if(mode==="daily")data.daily={[day()]:Math.max(data.daily[day()]||0,score)};
+ save();$("result-title").textContent=stars?"Desafio concluído!":"Continue treinando!";$("result-stars").textContent="★".repeat(stars)+"☆".repeat(3-stars);$("result-detail").textContent=goals+"/5 "+(level.skill?"acertos":"gols")+" · "+score+" XP"+(goals===5?" · bônus perfeito +500 XP":"");$("result-next").textContent=mode==="daily"?"Recorde de hoje: "+data.daily[day()]+" XP":mode!=="career"?(stars?"Meta atingida!":"Tente atingir a meta de "+level.need+" acertos."):stars?(index===L.length-1?"Jornada concluída!":"Próxima fase desbloqueada."):"Faça "+level.need+" "+(level.skill?"acertos":"gols")+" para avançar.";map();ui();if(screen==="play")show("result");
 }
-function resolve(f){flight=null;let add=f.s.points;if(f.s.result==="gol"){goals++;streak++;if(streak%3===0)add+=300;}else streak=0;score+=add;data.best=Math.max(data.best,score);save();feedback=words[f.s.result];feedbackAt=performance.now();celebrate(f.s.result==="gol");$("message").textContent=feedback+(add?" +"+add+" XP":"");if(shots===0)finish();else ui();}
+function resolve(f){flight=null;let add=f.s.points;if(f.s.result==="gol"&&f.s.qualifies){goals++;streak++;if(streak%3===0)add+=300;}else streak=0;score+=add;data.best=Math.max(data.best,score);save();feedback=f.s.result==="gol"&&!f.s.qualifies?"GOL! FORA DA META":words[f.s.result];feedbackAt=performance.now();celebrate(f.s.result==="gol");$("message").textContent=feedback+(add?" +"+add+" XP":"");if(shots===0)finish();else ui();}
 function launch(input){if(flight||ended||shots===0)return;drag=null;feedback="";audioReady();let s=E.shot(input,level,keeper);shots--;flight={s:s,start:performance.now(),duration:650+(1-s.power)*420,k:keeper};$("message").textContent="Lukinhas na cobrança de esquerda...";ui();}
 function pos(e){let r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height,t:performance.now()};}
 c.addEventListener("pointerdown",e=>{if(flight||ended||drag)return;let q=pos(e);if(Math.hypot(q.x-210,q.y-BY)>44)return;drag={start:q,points:[q],end:q};feedback="";$("gesture-tip").hidden=true;c.setPointerCapture(e.pointerId);e.preventDefault();});
@@ -74,7 +84,7 @@ c.addEventListener("pointerup",e=>{
 });
 $("shoot").onclick=()=>launch({x:Number($("aim").value),z:Number($("height").value),power:Number($("power").value),bend:Number($("curve").value)});
 for(const id of ["aim","height","power","curve"]){const a=$(id),out=$(id+"-value");const update=()=>{out.textContent=id==="power"?Math.round(Number(a.value)*100)+"%":Number(a.value).toFixed(1).replace(".",",");};a.addEventListener("input",update);update();}
-$("retry").onclick=()=>start(index,mode);$("daily").onclick=()=>start(index,"daily",true);$("next").onclick=()=>start(index+1,"career",true);$("replay").onclick=()=>start(index,mode,true);
+$("retry").onclick=()=>start(index,mode);$("daily").onclick=()=>start(index,"daily",true);$("precision").onclick=()=>start(index,"precision",true);$("curve-challenge").onclick=()=>start(index,"curve",true);$("next").onclick=()=>start(index+1,"career",true);$("replay").onclick=()=>start(index,mode,true);
 $("share").onclick=async()=>{const text="Fiz "+Math.max(data.best,score)+" XP no Bata Falta com Lukinhas10! Consegue superar?",url="https://www.lucasazambuja.com.br/game/";try{if(navigator.share)await navigator.share({title:"Bata Falta com Lukinhas10",text:text,url:url});else if(navigator.clipboard){await navigator.clipboard.writeText(text+" "+url);$("share-status").textContent="✓ Desafio copiado!";}else $("share-status").textContent=text+" "+url;}catch(e){if(e.name!=="AbortError")$("share-status").textContent=text+" "+url;}};
 $("continue").onclick=resume;$("go-journey").onclick=()=>show("journey");$("result-journey").onclick=()=>show("journey");$("record-play").onclick=resume;$("record-share").onclick=()=>$("share").onclick();
 document.querySelectorAll(".app-nav button").forEach(b=>b.onclick=()=>{if(b.dataset.screen==="play"){if(ended)show("result");else resume()}else show(b.dataset.screen)});
@@ -124,7 +134,7 @@ function draw(now){
  for(const side of [42,378]){const glow=g.createRadialGradient(side,16,3,side,16,75);glow.addColorStop(0,"#d9f5ff66");glow.addColorStop(1,"#d9f5ff00");rect(side-75,0,150,90,glow);rect(side-13,10,26,5,"#d6f2ff");}rect(8,68,404,11,"#111b2b");g.fillStyle="#e2f3fa";g.font="800 8px system-ui";g.textAlign="center";g.fillText("LUKINHAS10 • FREE KICK CHALLENGE",210,76);
  let turf=g.createLinearGradient(0,180,0,490);turf.addColorStop(0,level.futsal?"#274b79":"#286a49");turf.addColorStop(1,level.futsal?"#12365b":"#17492f");rect(0,180,W,310,turf);for(let j=0;j<6;j++)rect(0,181+j*52,W,52,j%2?"#ffffff05":"#0000000c");
  poly([[57,181],[363,181],[420,322],[0,322]],"#ffffff08");line(57,181,0,322,"#d1e8df99",1.5);line(363,181,420,322,"#d1e8df99",1.5);line(0,322,420,322,"#d1e8df99",1.5);line(112,181,86,235,"#d1e8df99",1.2);line(308,181,334,235,"#d1e8df99",1.2);line(86,235,334,235,"#d1e8df99",1.2);
- rect(78,87,264,94,"#071d278f");for(let x=78;x<342;x+=13)line(x,87,x,181,"#d1e6ec45",.8);for(let y=87;y<181;y+=12)line(78,y,342,y,"#d1e6ec45",.8);line(78,181,78,87,"#fff",5);line(78,87,342,87,"#fff",5);line(342,87,342,181,"#fff",5);g.strokeStyle="#ffe6a1";g.lineWidth=1.5;g.setLineDash([3,5]);g.strokeRect(83,91,48,34);g.strokeRect(289,91,48,34);g.setLineDash([]);
+ rect(78,87,264,94,"#071d278f");for(let x=78;x<342;x+=13)line(x,87,x,181,"#d1e6ec45",.8);for(let y=87;y<181;y+=12)line(78,y,342,y,"#d1e6ec45",.8);line(78,181,78,87,"#fff",5);line(78,87,342,87,"#fff",5);line(342,87,342,181,"#fff",5);g.strokeStyle="#ffe6a1";g.lineWidth=1.5;g.setLineDash([3,5]);if(level.skill!=="right")g.strokeRect(83,91,48,34);if(level.skill!=="left")g.strokeRect(289,91,48,34);g.setLineDash([]);
  if(!flight)keeper=level.keeper?Math.sin(now*(.0012+level.keeper*.00036))*(1+level.keeper*.3):0;
  if(level.keeper){let k=keeper;if(flight){let t=E.clamp((now-flight.start)/flight.duration,0,1);k=flight.k+E.clamp(flight.s.x-flight.k,-1-level.keeper*.22,1+level.keeper*.22)*t;}player(210+k*19.7,181,.82,"#e9b347","keeper");}
  for(let i=0;i<level.wall;i++){let q=project((i-(level.wall-1)/2)*1.24,0,.53);player(q.x,q.y,.67,level.futsal?"#e4e9ef":"#c93443","wall");}
@@ -135,6 +145,6 @@ function draw(now){
  frame=requestAnimationFrame(draw);
 }
 document.addEventListener("visibilitychange",()=>{cancelAnimationFrame(frame);if(!document.hidden)frame=requestAnimationFrame(draw);});
-start(0,"career");show("home");frame=requestAnimationFrame(draw);
+start(0,"career");refreshPlayers();show("home");frame=requestAnimationFrame(draw);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{});
 })();
