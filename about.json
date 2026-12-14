@@ -75,6 +75,9 @@
     "form_anchor": "https://www.lucasazambuja.com.br/#seja-parceiro"
   },
   "gallery_2026": [
+    "lucas-lsrdf-2026-trofeu.jpg",
+    "lucas-lsrdf-2026-medalha.jpg",
+    "real-gaucho-lsrdf-2026-equipe.jpg",
     "lucas-copa-imx-futsal-sub8-2026.webp",
     "lucas-linf7-base-2026-premiacao-individual.jpg",
     "lucas-linf7-base-2026-premiacao-familia.jpg",
@@ -114,7 +117,12 @@
       "https://www.instagram.com/p/Dg5qggntUnY/"
     ],
     "url": "https://www.lucasazambuja.com.br/#estadual-lsrdf-2026",
-    "verification_note": "A quinta conquista estadual mencionada é do clube; placar e estatísticas individuais não foram informados."
+    "verification_note": "A quinta conquista estadual mencionada é do clube; placar e estatísticas individuais não foram informados.",
+    "photos": [
+      "https://www.lucasazambuja.com.br/lucas-lsrdf-2026-trofeu.jpg",
+      "https://www.lucasazambuja.com.br/lucas-lsrdf-2026-medalha.jpg",
+      "https://www.lucasazambuja.com.br/real-gaucho-lsrdf-2026-equipe.jpg"
+    ]
   },
   "previous_championship": {
     "title": "Campeão LINF 7 Base 2026",
