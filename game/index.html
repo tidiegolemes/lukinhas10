@@ -19,8 +19,8 @@ function load(){
  const script=document.createElement("script");script.async=true;script.src="https://www.googletagmanager.com/gtm.js?id=GTM-K92KTZNL";document.head.appendChild(script);
 }
 window.LK_METRICS=function(event,params){
- if(!allowed)return;
- try{window.dataLayer.push(Object.assign({event:event,page_location:"https://www.lucasazambuja.com.br/game/"},params||{}))}catch(e){}
+ if(!allowed)return false;
+ try{window.dataLayer.push(Object.assign({event:event,page_location:"https://www.lucasazambuja.com.br/game/"},params||{}));return true}catch(e){return false}
 };
 checkbox.checked=allowed;
 checkbox.addEventListener("change",function(){
