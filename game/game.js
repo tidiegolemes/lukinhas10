@@ -24,7 +24,9 @@ function dailyStats(history,today){
  return {days:dates.length,best,week:dates.filter(d=>offset(d)>=weekStart).length,today:dates.includes(today),month:Math.max(0,...dates.filter(d=>d.slice(0,7)===today.slice(0,7)).map(d=>Number(history[d])||0))};
 }
 function mergeDaily(history,date,score){return {...(history||{}),[date]:Math.max(Number(history?.[date])||0,score)}}
-let sessionDay="";
+let sessionDay="",metricsStarted=false;
+function metric(event,params){try{return window.LK_METRICS?.(event,params)===true}catch(e){return false}}
+function roundMetrics(){return {game_mode:mode,level_number:mode==="career"?index+1:0};}
 
 const AVATARS=[["ball","⚽","Camisa 10"],["boot","👟","Canhota"],["star","⭐","Estrela"],["bolt","⚡","Velocidade"],["shield","🛡️","Defensor"],["crown","👑","Campeão"]];
 function avatar(){return AVATARS.find(a=>a[0]===data.avatar)||AVATARS[0]}
@@ -74,6 +76,7 @@ function totals(){
 function recordList(){const root=$("record-list");root.replaceChildren();L.forEach((l,i)=>{const row=document.createElement("div"),a=document.createElement("span"),b=document.createElement("strong");row.className="record-row";a.textContent=l.title;b.textContent=(data.records[i]?.score||0)+" XP";row.append(a,b);root.append(row)})}
 function show(name){
  if(!["home","play","journey","result","record"].includes(name))return;
+ if(name==="record"&&screen!=="record")metric("ranking_view");
  screen=name;
  for(const key of ["home","play","journey","result","record"]){$("screen-"+key).hidden=key!==name;}
  document.querySelectorAll(".app-nav button").forEach(b=>{const on=b.dataset.screen===(name==="result"?"play":name);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
@@ -113,11 +116,13 @@ function start(i,m,scroll=false){
 }
 function finish(){
  ended=true;if(goals===5)score+=500;data.best=Math.max(data.best,score);let stars=E.stars(goals,level.need);
+ const resultMetrics={...roundMetrics(),score:score,goals:goals,stars:stars,success:stars>0?1:0};
+ metric("game_over",resultMetrics);if(mode==="career"&&stars>0)metric("level_complete",resultMetrics);if(mode==="daily"&&stars>0)metric("daily_challenge_complete",resultMetrics);
  if(mode==="career")data.records=E.finish(data.records,index,score,goals);else if(mode==="daily")data.daily=mergeDaily(data.daily,sessionDay||day(),score);
  save();$("result-title").textContent=stars?"Desafio concluído!":"Continue treinando!";$("result-stars").textContent="★".repeat(stars)+"☆".repeat(3-stars);$("result-detail").textContent=goals+"/5 "+(level.skill?"acertos":"gols")+" · "+score+" XP"+(goals===5?" · bônus perfeito +500 XP":"");$("result-next").textContent=mode==="daily"?"Recorde do desafio: "+data.daily[sessionDay||day()]+" XP":mode!=="career"?(stars?"Meta atingida!":"Tente atingir a meta de "+level.need+" acertos."):stars?(index===L.length-1?"Jornada concluída!":"Próxima fase desbloqueada."):"Faça "+level.need+" "+(level.skill?"acertos":"gols")+" para avançar.";if(mode==="duel"){const target=duelTarget;$("duel-outcome").textContent=target===null?"Seu desafio está pronto!":score>target?"Você superou o desafio!":score===target?"Empate!":"Seu amigo ainda está na frente";$("duel-score").textContent=score+" XP"+(target===null?"":" · Meta "+target+" XP");$("duel-link").href=D.link(duelSeed,score);$("duel-whatsapp").href="https://wa.me/?text="+encodeURIComponent("Fiz "+score+" XP no Duelo Lukinhas10. Consegue superar nas mesmas cinco cobranças? "+D.link(duelSeed,score));$("result-next").textContent="Compartilhe as mesmas 5 cobranças.";}if(mode==="online"){const round=onlineRound;onlineRound=null;$("result-next").textContent="Validando pontuação…";if(round)submitOnline(round,duelInputs.slice(),score);}map();ui();if(screen==="play")show("result");
 }
 function resolve(f){flight=null;let add=f.s.points;if(f.s.result==="gol"&&f.s.qualifies){goals++;streak++;if(streak%3===0)add+=300;}else streak=0;score+=add;data.best=Math.max(data.best,score);save();feedback=f.s.result==="gol"&&!f.s.qualifies?"GOL! FORA DA META":words[f.s.result];feedbackAt=performance.now();celebrate(f.s.result==="gol");$("message").textContent=feedback+(add?" +"+add+" XP":"");if(shots===0)finish();else ui();}
-function launch(input){if(flight||ended||shots===0)return;drag=null;feedback="";audioReady();if(mode==="duel"||mode==="online"){input=D.normalize(input);keeper=D.keeper(duelSeed,5-shots);duelInputs.push(input);}let s=E.shot(input,level,keeper);shots--;flight={s:s,start:performance.now(),duration:650+(1-s.power)*420,k:keeper};$("message").textContent="Lukinhas na cobrança de esquerda...";ui();}
+function launch(input){if(flight||ended||shots===0)return;if(shots===5){if(!metricsStarted)metricsStarted=metric("game_start",roundMetrics());metric("level_start",roundMetrics());}drag=null;feedback="";audioReady();if(mode==="duel"||mode==="online"){input=D.normalize(input);keeper=D.keeper(duelSeed,5-shots);duelInputs.push(input);}let s=E.shot(input,level,keeper);shots--;flight={s:s,start:performance.now(),duration:650+(1-s.power)*420,k:keeper};$("message").textContent="Lukinhas na cobrança de esquerda...";ui();}
 function pos(e){let r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height,t:performance.now()};}
 c.addEventListener("pointerdown",e=>{if(flight||ended||drag)return;let q=pos(e);if(Math.hypot(q.x-210,q.y-BY)>44)return;drag={start:q,points:[q],end:q};feedback="";$("gesture-tip").hidden=true;c.setPointerCapture(e.pointerId);e.preventDefault();});
 c.addEventListener("pointermove",e=>{if(drag){let q=pos(e);drag.end=q;if(drag.points.length<100)drag.points.push(q);}});
@@ -132,7 +137,7 @@ c.addEventListener("pointerup",e=>{
 });
 $("shoot").onclick=()=>launch({x:Number($("aim").value),z:Number($("height").value),power:Number($("power").value),bend:Number($("curve").value)});
 for(const id of ["aim","height","power","curve"]){const a=$(id),out=$(id+"-value");const update=()=>{out.textContent=id==="power"?Math.round(Number(a.value)*100)+"%":Number(a.value).toFixed(1).replace(".",",");};a.addEventListener("input",update);update();}
-$("retry").onclick=()=>{if(mode!=="online")start(index,mode);};$("daily").onclick=()=>start(index,"daily",true);$("precision").onclick=()=>start(index,"precision",true);$("curve-challenge").onclick=()=>start(index,"curve",true);$("next").onclick=()=>start(index+1,"career",true);$("replay").onclick=()=>{if(mode==="online")beginOnline();else start(index,mode,true);};
+$("retry").onclick=()=>{if(mode!=="online"){metric("game_replay",roundMetrics());start(index,mode);}};$("daily").onclick=()=>start(index,"daily",true);$("precision").onclick=()=>start(index,"precision",true);$("curve-challenge").onclick=()=>start(index,"curve",true);$("next").onclick=()=>start(index+1,"career",true);$("replay").onclick=()=>{metric("game_replay",roundMetrics());if(mode==="online")beginOnline();else start(index,mode,true);};
 $("share").onclick=async()=>{const text="Fiz "+Math.max(data.best,score)+" XP no Bata Falta com Lukinhas10! Consegue superar?",url="https://www.lucasazambuja.com.br/game/";try{if(navigator.share)await navigator.share({title:"Bata Falta com Lukinhas10",text:text,url:url});else if(navigator.clipboard){await navigator.clipboard.writeText(text+" "+url);$("share-status").textContent="✓ Desafio copiado!";}else $("share-status").textContent=text+" "+url;}catch(e){if(e.name!=="AbortError")$("share-status").textContent=text+" "+url;}};
 function beginDuel(seed,target){duelSeed=seed;duelTarget=target;onlineRound=null;start(0,"duel",true)}
 $("duel-start").onclick=()=>{let seed=1+Math.floor(Math.random()*2147483646);if(globalThis.crypto?.getRandomValues)seed=1+(crypto.getRandomValues(new Uint32Array(1))[0]%2147483646);beginDuel(seed,null)};
